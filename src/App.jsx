@@ -13,6 +13,33 @@ export default function App() {
   const [isDarkMode, setIsDarkMode] = useState(true);
   const [pointer, setPointer] = useState({ nx: 0, ny: 0, px: 50, py: 50, active: false });
   const heroRef = useRef(null);
+  const [formStatus, setFormStatus] = useState('idle'); // 'idle' | 'submitting' | 'success' | 'error'
+
+  const handleFormSubmit = async (e) => {
+    e.preventDefault();
+    setFormStatus('submitting');
+
+    const formData = new FormData(e.target);
+    formData.append('access_key', '4701e025-0982-4ede-8d8d-7fa59ee13caa');
+    formData.append('subject', 'New Video Editing Inquiry - Arefin Shafi Portfolio');
+
+    try {
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        body: formData,
+      });
+      const data = await response.json();
+
+      if (data.success) {
+        setFormStatus('success');
+        e.target.reset();
+      } else {
+        setFormStatus('error');
+      }
+    } catch (err) {
+      setFormStatus('error');
+    }
+  };
 
   useEffect(() => {
     document.body.className = isDarkMode ? 'bg-[#05050a] text-white' : 'bg-slate-50 text-slate-900';
@@ -274,7 +301,7 @@ export default function App() {
             {/* Floating Timeline HUD */}
             <div
               className={`hidden sm:block absolute -bottom-6 -left-6 w-[380px] rounded-xl border-l-4 border-l-cyan-400 p-4 z-30 shadow-[0_0_30px_rgba(34,211,238,0.25)] backdrop-blur-2xl transition-transform duration-300 ${isDarkMode ? 'bg-[#0a0a16]/95 border-white/10' : 'bg-white/95 border-slate-200'}`}
-              style={{ transform: `translate(${-pointer.nx * 14}px, ${-pointer.ny * 14}px)` }}
+              style={{ transform: `translate(${-pointer.nx * 14}px, ${pointer.ny * 14}px)` }}
             >
               <div className="flex items-center justify-between mb-3">
                 <span className="text-xs font-black text-cyan-400 tracking-widest uppercase">Render Sequence</span>
@@ -560,24 +587,55 @@ export default function App() {
 
           <div className={`p-8 rounded-2xl border ${theme.glass}`}>
             <h3 className="text-xl font-black uppercase tracking-wider mb-6">Send Message</h3>
-            <form className="space-y-4" onSubmit={(e) => e.preventDefault()}>
+            <form className="space-y-4" onSubmit={handleFormSubmit}>
               <div>
                 <label className={`block text-xs font-bold uppercase mb-2 ${theme.textMuted}`}>Name *</label>
-                <input type="text" className={`w-full px-4 py-3 rounded-lg border focus:outline-none ${theme.input}`} />
+                <input
+                  type="text"
+                  name="name"
+                  required
+                  className={`w-full px-4 py-3 rounded-lg border focus:outline-none ${theme.input}`}
+                />
               </div>
               <div>
                 <label className={`block text-xs font-bold uppercase mb-2 ${theme.textMuted}`}>Email *</label>
-                <input type="email" className={`w-full px-4 py-3 rounded-lg border focus:outline-none ${theme.input}`} />
+                <input
+                  type="email"
+                  name="email"
+                  required
+                  className={`w-full px-4 py-3 rounded-lg border focus:outline-none ${theme.input}`}
+                />
               </div>
               <div>
                 <label className={`block text-xs font-bold uppercase mb-2 ${theme.textMuted}`}>Project Details *</label>
-                <textarea rows="4" className={`w-full px-4 py-3 rounded-lg border focus:outline-none resize-none ${theme.input}`}></textarea>
+                <textarea
+                  rows="4"
+                  name="message"
+                  required
+                  className={`w-full px-4 py-3 rounded-lg border focus:outline-none resize-none ${theme.input}`}
+                ></textarea>
               </div>
-              <button className="w-full py-4 rounded-sm skew-x-[-10deg] bg-gradient-to-r from-purple-600 to-cyan-600 text-white font-black uppercase tracking-wider hover:shadow-[0_0_20px_rgba(168,85,247,0.5)] transition-all">
+              <button
+                type="submit"
+                disabled={formStatus === 'submitting'}
+                className="w-full py-4 rounded-sm skew-x-[-10deg] bg-gradient-to-r from-purple-600 to-cyan-600 text-white font-black uppercase tracking-wider hover:shadow-[0_0_20px_rgba(168,85,247,0.5)] disabled:opacity-50 transition-all"
+              >
                 <span className="flex items-center justify-center gap-2 skew-x-[10deg]">
-                  <Send size={18} /> Submit Project
+                  <Send size={18} />
+                  {formStatus === 'submitting' ? 'Sending...' : 'Submit Project'}
                 </span>
               </button>
+
+              {formStatus === 'success' && (
+                <p className="text-xs font-black uppercase tracking-wider text-cyan-400 pt-2">
+                  Message transmitted! Arefin will get back to you shortly.
+                </p>
+              )}
+              {formStatus === 'error' && (
+                <p className="text-xs font-black uppercase tracking-wider text-pink-500 pt-2">
+                  Transmission failed. Please try again or email arefinshafi09@gmail.com directly.
+                </p>
+              )}
             </form>
           </div>
         </div>
